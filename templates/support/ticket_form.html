@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Raise Support Ticket{% endblock %}
+{% block header_title %}Raise Support Ticket{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/msword-editor.css' %}?v=20261130-1">
+<style>
+  .support-form-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .support-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  @media (max-width: 640px) {
+    .support-form-actions {
+      flex-direction: column-reverse;
+    }
+
+    .support-form-actions .btn {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="support-form-wrap">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="fa-solid fa-file-word" style="color: #185abd;"></i>
+        <span>New Support Ticket Document</span>
+      </div>
+      <a href="{% url 'support_ticket_list' %}" class="btn btn-secondary btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </a>
+    </div>
+
+    <div class="card-body">
+      {% if form.errors %}
+      <div class="alert alert-error" style="margin-bottom: 18px;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Please check the fields below and provide a subject and description.</span>
+      </div>
+      {% endif %}
+
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.subject.id_for_label }}">Subject *</label>
+          {{ form.subject }}
+          {% for err in form.subject.errors %}
+          <div style="color: var(--danger); font-size: 0.8rem; margin-top: 4px;">{{ err }}</div>
+          {% endfor %}
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.category.id_for_label }}">Category *</label>
+            {{ form.category }}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.priority.id_for_label }}">Priority *</label>
+            {{ form.priority }}
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.description.id_for_label }}">Document Content *</label>
+          {{ form.description }}
+          {% for err in form.description.errors %}
+          <div style="color: var(--danger); font-size: 0.8rem; margin-top: 6px;">{{ err }}</div>
+          {% endfor %}
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;">
+            Format headings, bullet points, highlights, and links using the MS Word toolbar above.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="{{ form.attachment.id_for_label }}">Attachment (Optional)</label>
+          {{ form.attachment }}
+        </div>
+
+        <div class="support-form-actions">
+          <a href="{% url 'support_ticket_list' %}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-paper-plane"></i> Submit Ticket
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/msword-editor.js' %}?v=20261130-1"></script>
+{% endblock %}

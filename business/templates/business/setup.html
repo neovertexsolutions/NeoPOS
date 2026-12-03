@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{# If your base.html uses different block names, change "title" and "content" below. #}
+{% block title %}Business setup{% endblock %}
+
+{% block content %}
+<style>
+  .bs-page { --bs-primary:#4f46e5; --bs-primary-dark:#4338ca; --bs-ink:#0f172a; --bs-muted:#64748b;
+             --bs-line:#e2e8f0; --bs-danger:#dc2626; --bs-ok-bg:#ecfdf5; --bs-ok:#047857;
+             display:grid; grid-template-columns:minmax(0,1fr); gap:24px; align-items:start; color:var(--bs-ink); }
+  @media (min-width:1100px){ .bs-page { grid-template-columns:minmax(0,1fr) 340px; } }
+
+  .bs-banner { grid-column:1 / -1; border:1px solid #c7d2fe; background:#eef2ff; border-left:4px solid var(--bs-primary);
+               border-radius:10px; padding:14px 18px; }
+  .bs-banner h2 { margin:0 0 4px; font-size:1.05rem; }
+  .bs-banner p { margin:0; color:var(--bs-muted); font-size:.9rem; }
+  .bs-banner.ok { background:var(--bs-ok-bg); border-color:#a7f3d0; border-left-color:var(--bs-ok); color:var(--bs-ok); font-weight:600; }
+  .bs-banner.err { background:#fef2f2; border-color:#fecaca; border-left-color:var(--bs-danger); color:var(--bs-danger); }
+
+  .bs-card { background:#fff; border:1px solid var(--bs-line); border-radius:12px; margin-bottom:18px; }
+  .bs-card > header { padding:16px 20px; border-bottom:1px solid var(--bs-line); }
+  .bs-card > header h3 { margin:0; font-size:1rem; }
+  .bs-card > header p { margin:2px 0 0; font-size:.85rem; color:var(--bs-muted); }
+  .bs-grid { display:grid; grid-template-columns:1fr; gap:16px 20px; padding:20px; }
+  @media (min-width:640px){ .bs-grid { grid-template-columns:1fr 1fr; } .bs-wide { grid-column:1 / -1; } }
+
+  .bs-field label { display:block; font-size:.85rem; font-weight:600; margin-bottom:6px; }
+  .bs-req { color:var(--bs-danger); }
+  .bs-input { width:100%; box-sizing:border-box; padding:9px 12px; border:1px solid #cbd5e1; border-radius:8px;
+              background:#fff; font:inherit; font-size:.9rem; color:var(--bs-ink); }
+  .bs-input:focus, .bs-file:focus { outline:2px solid var(--bs-primary); outline-offset:1px; border-color:var(--bs-primary); }
+  .bs-field.has-error .bs-input { border-color:var(--bs-danger); }
+  .bs-check { width:18px; height:18px; accent-color:var(--bs-primary); flex:none; }
+  .bs-check:focus-visible { outline:2px solid var(--bs-primary); outline-offset:2px; }
+  .bs-checkrow { display:flex !important; align-items:center; gap:10px; font-weight:500 !important; margin:0 !important; cursor:pointer; }
+  .bs-help { margin:5px 0 0; font-size:.78rem; color:var(--bs-muted); }
+  .bs-error { margin:5px 0 0; font-size:.8rem; color:var(--bs-danger); font-weight:600; }
+  .bs-file { font-size:.85rem; max-width:100%; }
+  .bs-current { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .bs-current img { max-height:48px; max-width:120px; border:1px solid var(--bs-line); border-radius:6px; padding:3px; background:#fff; }
+  .bs-checks { display:flex; flex-wrap:wrap; gap:10px 24px; }
+  .bs-fieldset-title { font-size:.85rem; font-weight:600; margin:0 0 8px; }
+
+  .bs-actions { position:sticky; bottom:0; display:flex; justify-content:flex-end; gap:12px; padding:14px 0;
+                background:linear-gradient(to top, #f8fafc 70%, rgba(248,250,252,0)); }
+  .bs-btn { border:0; border-radius:8px; padding:11px 22px; font:inherit; font-weight:600; cursor:pointer;
+            background:var(--bs-primary); color:#fff; }
+  .bs-btn:hover { background:var(--bs-primary-dark); }
+  .bs-btn:focus-visible { outline:2px solid var(--bs-ink); outline-offset:2px; }
+
+  .bs-preview { position: sticky; top: 80px; }
+  .bs-preview h3 { margin: 0 0 4px; font-size: 1rem; }
+  .bs-preview > p { margin: 0 0 12px; font-size: .82rem; color: var(--bs-muted); }
+  .bs-paper { background:#fff; border:1px solid var(--bs-line); border-radius:6px; padding:18px 16px;
+              font-family:"Courier New",Courier,monospace; font-size:.78rem; line-height:1.45;
+              box-shadow:0 1px 2px rgba(15,23,42,.06); overflow-wrap:anywhere; }
+  .bs-paper .c { text-align:center; }
+  .bs-paper .name { font-weight:700; font-size:1.1rem; }
+  .bs-paper hr { border:0; border-top:1px dashed #94a3b8; margin:8px 0; }
+  .bs-paper .row { display:flex; justify-content:space-between; gap:8px; }
+  .bs-paper .total { font-weight:700; font-size:.95rem; }
+  .bs-paper img { max-height:56px; max-width:150px; margin-bottom:4px; }
+  .bs-paper [hidden] { display:none !important; }
+  @media (max-width:1099px){ .bs-preview { position:static; } }
+  @media (max-width:639px){
+    .bs-page { gap:16px; }
+    .bs-card > header { padding:14px 16px; }
+    .bs-grid { padding:16px; gap:14px; }
+    .bs-actions { padding:12px 0; }
+    .bs-btn { width:100%; }
+  }
+  @media (prefers-reduced-motion:no-preference){ .bs-banner.ok { transition:opacity .3s; } }
+</style>
+
+<form method="post" enctype="multipart/form-data" class="bs-page" id="bs-form" novalidate>
+  {% csrf_token %}
+
+  {% if is_onboarding %}
+    <div class="bs-banner">
+      <h2>Set up your restaurant to start billing</h2>
+      <p>These details are printed on every bill you give to customers. Fill in the fields marked * and save. You can change anything later from Settings.</p>
+    </div>
+  {% elif saved %}
+    <div class="bs-banner ok" role="status">Business details saved.</div>
+  {% endif %}
+  {% if form.errors %}
+    <div class="bs-banner err" role="alert">Some details need your attention. Check the highlighted fields below.</div>
+  {% endif %}
+
+  <div>
+    {% if form.non_field_errors %}
+      <div class="bs-banner err" style="margin-bottom:18px">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <section class="bs-card">
+      <header><h3>Restaurant details</h3><p>Your name and branding as customers see it.</p></header>
+      <div class="bs-grid">
+        {% include "business/_field.html" with field=form.restaurant_name req=1 %}
+        {% include "business/_field.html" with field=form.business_type %}
+        {% include "business/_field.html" with field=form.legal_name %}
+        {% include "business/_field.html" with field=form.tagline %}
+        <div class="bs-field bs-wide{% if form.logo.errors %} has-error{% endif %}">
+          <label for="{{ form.logo.id_for_label }}">Logo</label>
+          {% if profile.logo %}
+            <div class="bs-current">
+              <img src="{{ profile.logo.url }}" alt="Current logo">
+              <label class="bs-checkrow" for="{{ form.remove_logo.id_for_label }}">{{ form.remove_logo }}<span>Remove current logo</span></label>
+            </div>
+          {% endif %}
+          {{ form.logo }}
+          <p class="bs-help">PNG or JPG, up to 1 MB. A square or wide logo on a plain background prints best.</p>
+          {% for e in form.logo.errors %}<p class="bs-error" role="alert">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="bs-card">
+      <header><h3>Contact and address</h3><p>Printed under your name on the bill.</p></header>
+      <div class="bs-grid">
+        {% include "business/_field.html" with field=form.address_line req=1 wide=1 %}
+        {% include "business/_field.html" with field=form.city req=1 %}
+        {% include "business/_field.html" with field=form.state_province %}
+        {% include "business/_field.html" with field=form.postal_code %}
+        {% include "business/_field.html" with field=form.country %}
+        {% include "business/_field.html" with field=form.phone req=1 %}
+        {% include "business/_field.html" with field=form.email %}
+        {% include "business/_field.html" with field=form.website wide=1 %}
+      </div>
+    </section>
+
+    <section class="bs-card">
+      <header><h3>Tax and charges</h3><p>Only what your business is registered for will be printed.</p></header>
+      <div class="bs-grid">
+        <div class="bs-wide">{% include "business/_field.html" with field=form.is_tax_registered %}</div>
+        <div id="bs-tax-fields" class="bs-wide" style="padding:0">
+          <div class="bs-grid" style="padding:0">
+            {% include "business/_field.html" with field=form.tax_label %}
+            {% include "business/_field.html" with field=form.tax_id %}
+            {% include "business/_field.html" with field=form.tax_rate %}
+            <div class="bs-field" style="align-self:end">
+              {% include "business/_field.html" with field=form.tax_inclusive %}
+            </div>
+          </div>
+        </div>
+        {% include "business/_field.html" with field=form.service_charge_percent %}
+        {% include "business/_field.html" with field=form.food_license_no %}
+      </div>
+    </section>
+
+    <section class="bs-card">
+      <header><h3>Bill and invoice</h3><p>Choose what appears on the printed bill. The preview updates as you type.</p></header>
+      <div class="bs-grid">
+        {% include "business/_field.html" with field=form.invoice_title %}
+        {% include "business/_field.html" with field=form.invoice_prefix %}
+        {% include "business/_field.html" with field=form.currency_symbol %}
+        {% include "business/_field.html" with field=form.paper_size %}
+        {% include "business/_field.html" with field=form.header_note wide=1 %}
+        {% include "business/_field.html" with field=form.footer_note wide=1 %}
+        <div class="bs-wide">
+          <p class="bs-fieldset-title">Show on bill</p>
+          <div class="bs-checks">
+            {% include "business/_field.html" with field=form.show_logo %}
+            {% include "business/_field.html" with field=form.show_phone %}
+            {% include "business/_field.html" with field=form.show_email %}
+            {% include "business/_field.html" with field=form.show_website %}
+            {% include "business/_field.html" with field=form.show_tax_breakup %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bs-card">
+      <header><h3>Operations</h3><p>How your restaurant takes orders.</p></header>
+      <div class="bs-grid">
+        {% include "business/_field.html" with field=form.opening_time %}
+        {% include "business/_field.html" with field=form.closing_time %}
+        <div class="bs-wide">
+          <p class="bs-fieldset-title">Order types you accept</p>
+          <div class="bs-checks">
+            {% include "business/_field.html" with field=form.enable_dine_in %}
+            {% include "business/_field.html" with field=form.enable_takeaway %}
+            {% include "business/_field.html" with field=form.enable_delivery %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bs-card">
+      <header><h3>Payments</h3><p>Payment methods your cashier can choose at billing.</p></header>
+      <div class="bs-grid">
+        <div class="bs-wide">
+          <p class="bs-fieldset-title">Accepted payment methods</p>
+          <div class="bs-checks">
+            {% include "business/_field.html" with field=form.accept_cash %}
+            {% include "business/_field.html" with field=form.accept_card %}
+            {% include "business/_field.html" with field=form.accept_digital %}
+          </div>
+        </div>
+        <div class="bs-field bs-wide{% if form.payment_qr.errors %} has-error{% endif %}">
+          <label for="{{ form.payment_qr.id_for_label }}">Payment QR image</label>
+          {% if profile.payment_qr %}
+            <div class="bs-current">
+              <img src="{{ profile.payment_qr.url }}" alt="Current payment QR">
+              <label class="bs-checkrow" for="{{ form.remove_payment_qr.id_for_label }}">{{ form.remove_payment_qr }}<span>Remove current QR</span></label>
+            </div>
+          {% endif %}
+          {{ form.payment_qr }}
+          <p class="bs-help">Upload the QR of your wallet or bank app. PNG or JPG, up to 1 MB.</p>
+          {% for e in form.payment_qr.errors %}<p class="bs-error" role="alert">{{ e }}</p>{% endfor %}
+        </div>
+        <div class="bs-wide">{% include "business/_field.html" with field=form.show_payment_qr %}</div>
+      </div>
+    </section>
+
+    <div class="bs-actions">
+      <button type="submit" class="bs-btn">{% if is_onboarding %}Save and start billing{% else %}Save changes{% endif %}</button>
+    </div>
+  </div>
+
+  <aside class="bs-preview" aria-label="Bill preview">
+    <h3>Bill preview</h3>
+    <p>Sample bill with your details.</p>
+    <div class="bs-paper" id="bs-paper" data-logo-url="{% if profile.logo %}{{ profile.logo.url }}{% endif %}">
+      <div class="c">
+        <img id="pv-logo" alt="" hidden>
+        <div class="name" id="pv-name"></div>
+        <div id="pv-legal"></div>
+        <div id="pv-tagline"></div>
+        <div id="pv-address"></div>
+        <div id="pv-phone"></div>
+        <div id="pv-email"></div>
+        <div id="pv-website"></div>
+        <div id="pv-tax"></div>
+        <div id="pv-license"></div>
+        <div id="pv-note"></div>
+        <div style="font-weight:700;margin-top:6px" id="pv-title"></div>
+        <div id="pv-invno"></div>
+      </div>
+      <hr>
+      <div class="row"><span>2 x Chicken momo</span><span id="pv-l1"></span></div>
+      <div class="row"><span>2 x Masala tea</span><span id="pv-l2"></span></div>
+      <hr>
+      <div class="row"><span>Subtotal</span><span id="pv-sub"></span></div>
+      <div class="row" id="pv-sc-row"><span id="pv-sc-label"></span><span id="pv-sc"></span></div>
+      <div class="row" id="pv-tax-row"><span id="pv-tax-label"></span><span id="pv-taxamt"></span></div>
+      <div class="row total"><span>Total</span><span id="pv-total"></span></div>
+      <hr>
+      <div class="c" id="pv-foot"></div>
+    </div>
+  </aside>
+</form>
+
+<script>
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var field = function (name) { return el('id_' + name); };
+  var text = function (name) { var f = field(name); return f ? f.value.trim() : ''; };
+  var checked = function (name) { var f = field(name); return !!(f && f.checked); };
+  var number = function (name) { var n = parseFloat(text(name)); return isNaN(n) ? 0 : n; };
+  var setText = function (id, value) { var n = el(id); n.textContent = value; n.hidden = !value; };
+  var paper = el('bs-paper');
+  var objectUrl = null;
+
+  function money(sym, n) { return (sym ? sym + ' ' : '') + n.toFixed(2); }
+
+  function render() {
+    var sym = text('currency_symbol');
+    var registered = checked('is_tax_registered');
+    el('bs-tax-fields').style.display = registered ? '' : 'none';
+
+    setText('pv-name', text('restaurant_name') || 'Your restaurant name');
+    setText('pv-legal', text('legal_name'));
+    setText('pv-tagline', text('tagline'));
+    var addr = [text('address_line'), text('city'), text('state_province'), text('postal_code')].filter(Boolean).join(', ');
+    setText('pv-address', addr || 'Your address appears here');
+    setText('pv-phone', checked('show_phone') && text('phone') ? 'Tel: ' + text('phone') : '');
+    setText('pv-email', checked('show_email') ? text('email') : '');
+    setText('pv-website', checked('show_website') ? text('website') : '');
+    setText('pv-tax', registered && text('tax_id') ? text('tax_label') + ': ' + text('tax_id') : '');
+    setText('pv-license', text('food_license_no') ? 'Food license: ' + text('food_license_no') : '');
+    setText('pv-note', text('header_note'));
+    setText('pv-title', text('invoice_title') || 'Invoice');
+    setText('pv-invno', '#' + (text('invoice_prefix') || 'INV') + '-20261125-7F9B91');
+    setText('pv-foot', text('footer_note'));
+
+    var logo = el('pv-logo');
+    var src = objectUrl || paper.getAttribute('data-logo-url');
+    var removed = checked('remove_logo') && !objectUrl;
+    logo.hidden = !(src && !removed && checked('show_logo'));
+    if (src) { logo.src = src; }
+
+    var l1 = 360, l2 = 140, sub = l1 + l2;
+    var scPct = number('service_charge_percent');
+    var rate = registered ? number('tax_rate') : 0;
+    var sc = sub * scPct / 100;
+    var taxable = sub + sc;
+    var tax = taxable * rate / 100;
+    var inclusive = checked('tax_inclusive');
+    var total = inclusive ? taxable : taxable + tax;
+    var kind = text('tax_label');
+    var taxName = kind === 'VAT' ? 'VAT' : (kind === 'GSTIN' ? 'GST' : 'Tax');
+    var showLines = checked('show_tax_breakup');
+
+    el('pv-l1').textContent = money(sym, l1);
+    el('pv-l2').textContent = money(sym, l2);
+    el('pv-sub').textContent = money(sym, sub);
+    el('pv-sc-row').hidden = !(showLines && scPct > 0);
+    el('pv-sc-label').textContent = 'Service charge (' + scPct + '%)';
+    el('pv-sc').textContent = money(sym, sc);
+    el('pv-tax-row').hidden = !(showLines && rate > 0);
+    el('pv-tax-label').textContent = taxName + ' (' + rate + '%)' + (inclusive ? ' incl.' : '');
+    el('pv-taxamt').textContent = money(sym, tax);
+    el('pv-total').textContent = money(sym, total);
+  }
+
+  var logoInput = field('logo');
+  if (logoInput) {
+    logoInput.addEventListener('change', function () {
+      if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+      if (logoInput.files && logoInput.files[0]) { objectUrl = URL.createObjectURL(logoInput.files[0]); }
+      render();
+    });
+  }
+  var form = el('bs-form');
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  render();
+})();
+</script>
+{% endblock %}

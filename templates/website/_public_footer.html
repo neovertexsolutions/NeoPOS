@@ -1,0 +1,95 @@
+{% load static %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/public-footer.css' %}?v=20261128-1">
+<footer class="site-footer-white kelra-footer">
+  <div class="footer-top-grid shared-footer-grid">
+    <div class="footer-brand-col">
+      <a href="{% url 'home' %}" class="brand-logo" aria-label="Kelra home">
+        <span class="footer-kelra-mark" aria-hidden="true">
+          <svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="footerKelraMarkGradient" x1="0%" x2="100%" y1="0%" y2="100%">
+                <stop offset="0%" stop-color="#8b5cf6"/>
+                <stop offset="100%" stop-color="#6d28d9"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 16 L80 16 L108 50 L120 16 L165 16 L119 77 L165 134 L120 134 L106 102 L77 134 L18 134 L62 79 L18 16 Z" fill="url(#footerKelraMarkGradient)"/>
+            <path d="M70 26 L128 26 L95 73 L74 56 Z" fill="rgba(255,255,255,0.18)"/>
+          </svg>
+        </span>
+        <span>kelra</span>
+      </a>
+      <p class="footer-desc">Modern POS and store management for retail shops, bakeries, cafes, and growing multi-counter teams.</p>
+      <div class="footer-social-links">
+        <a href="#" class="footer-social-icon" aria-label="Facebook" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        <a href="#" class="footer-social-icon" aria-label="Instagram" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        <a href="#" class="footer-social-icon" aria-label="LinkedIn" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+        <a href="#" class="footer-social-icon" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="#" class="footer-social-icon" aria-label="WhatsApp" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      </div>
+      <div class="footer-status-pill">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>All Systems Operational</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Core Modules</div>
+      <ul class="footer-links-list">
+        <li><a href="{% url 'pos_showcase_page' %}">POS Terminal</a></li>
+        <li><a href="{% url 'login' %}">Inventory Stock</a></li>
+        <li><a href="{% url 'login' %}">Purchase Orders</a></li>
+        <li><a href="{% url 'login' %}">Sales &amp; Invoices</a></li>
+        <li><a href="{% url 'login' %}">Customer Ledger</a></li>
+        <li><a href="{% url 'login' %}">Profit &amp; Reports</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Solutions</div>
+      <ul class="footer-links-list">
+        <li><a href="{% url 'home' %}#features">Grocery &amp; Supermarts</a></li>
+        <li><a href="{% url 'home' %}#features">Bakeries &amp; Cafes</a></li>
+        <li><a href="{% url 'home' %}#features">Fashion &amp; Boutiques</a></li>
+        <li><a href="{% url 'home' %}#features">Electronics &amp; Mobile</a></li>
+        <li><a href="{% url 'home' %}#features">Convenience Stores</a></li>
+        <li><a href="{% url 'home' %}#features">Wholesale Teams</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-col-title">Resources</div>
+      <ul class="footer-links-list">
+        <li><a href="{% url 'pos_showcase_page' %}">POS Showcase</a></li>
+        <li><a href="{% url 'pricing_page' %}">Plan Comparison</a></li>
+        <li><a href="{% url 'about_page' %}">About Kelra</a></li>
+        <li><a href="{% url 'contact_page' %}">Contact Support</a></li>
+        <li><a href="{% url 'privacy_policy' %}">Data Privacy</a></li>
+        <li><a href="{% url 'login' %}">Staff Sign In</a></li>
+      </ul>
+    </div>
+
+    <div class="newsletter-card">
+      <div class="footer-col-title">Stay Updated</div>
+      <p class="newsletter-copy">Get release notes, retail workflow tips, and new feature updates.</p>
+      <form class="newsletter-form" onsubmit="event.preventDefault(); var fb = this.parentElement.querySelector('.newsletter-feedback'); if (fb) { fb.classList.add('is-visible'); } this.reset();">
+        <input type="email" class="newsletter-input" required placeholder="Enter work email" aria-label="Work email">
+        <button type="submit" class="newsletter-btn" aria-label="Subscribe"><i class="fa-solid fa-paper-plane"></i></button>
+      </form>
+      <div class="newsletter-feedback" role="status">Subscribed! Thanks for joining Kelra updates.</div>
+      <div class="newsletter-note"><i class="fa-solid fa-shield-halved"></i><span>No spam. Unsubscribe anytime.</span></div>
+    </div>
+  </div>
+
+  <div class="footer-bottom-bar">
+    <div>&copy; 2026 Kelra System. All rights reserved.</div>
+    <div class="footer-bottom-links">
+      <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+      <a href="{% url 'terms_of_service' %}">Terms of Service</a>
+    </div>
+    <div class="footer-bottom-tag">
+      <i class="fa-solid fa-store"></i>
+      <span>Built for Modern Retail Stores</span>
+    </div>
+  </div>
+</footer>

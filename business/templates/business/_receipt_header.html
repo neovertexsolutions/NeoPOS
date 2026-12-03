@@ -1,0 +1,19 @@
+{% comment %}
+Bill header. Pass the invoice's saved snapshot:
+  {% include "business/_receipt_header.html" with biz=invoice.business_snapshot %}
+Style it with your existing receipt CSS (everything is plain divs).
+{% endcomment %}
+<div class="rc-head" style="text-align:center">
+  {% if biz.logo_url %}<img class="rc-logo" src="{{ biz.logo_url }}" alt="{{ biz.name }}" style="max-height:64px;max-width:160px">{% endif %}
+  <div class="rc-name" style="font-weight:700;font-size:1.25em">{{ biz.name }}</div>
+  {% if biz.legal_name %}<div class="rc-legal">{{ biz.legal_name }}</div>{% endif %}
+  {% if biz.tagline %}<div class="rc-tagline">{{ biz.tagline }}</div>{% endif %}
+  <div class="rc-address">{{ biz.address }}</div>
+  {% if biz.phone %}<div class="rc-phone">Tel: {{ biz.phone }}</div>{% endif %}
+  {% if biz.email %}<div class="rc-email">{{ biz.email }}</div>{% endif %}
+  {% if biz.website %}<div class="rc-website">{{ biz.website }}</div>{% endif %}
+  {% if biz.tax_id %}<div class="rc-tax">{{ biz.tax_label }}: {{ biz.tax_id }}</div>{% endif %}
+  {% if biz.food_license_no %}<div class="rc-license">Food license: {{ biz.food_license_no }}</div>{% endif %}
+  {% if biz.header_note %}<div class="rc-note">{{ biz.header_note }}</div>{% endif %}
+  <div class="rc-title" style="font-weight:700;margin-top:6px">{{ biz.title }}</div>
+</div>

@@ -1,0 +1,77 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls static admin_modify support_tags %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+{% endblock %}
+
+{% block after_field_sets %}
+    {{ block.super }}
+
+    {% if original %}
+    <div style="margin: 24px 0 18px 0; padding: 20px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;">
+            <h2 style="margin: 0; font-size: 17px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 9px;">
+                <span class="msw-w-badge" style="background: #185abd; color: #ffffff;">W</span>
+                <span>Support Ticket Document Thread ({{ original.ticket_number }})</span>
+            </h2>
+            <span style="font-size: 12px; color: #64748b;">MS Word Document View</span>
+        </div>
+
+        <!-- Original Message Document -->
+        <div class="msw-doc-card" style="margin-bottom: 18px;">
+            <div class="msw-doc-card-bar">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="msw-w-badge" style="background: #185abd; color: #fff; width: 22px; height: 22px; font-size: 11px;">W</span>
+                    <strong style="color: #0f172a;">{{ original.user.username }}</strong>
+                    <span style="color: #64748b;">• Original Ticket</span>
+                </div>
+                <span style="color: #64748b; font-size: 12px;">{{ original.created_at|date:"M d, Y h:i A" }}</span>
+            </div>
+            <div class="msw-doc-sheet-wrap">
+                <div class="msw-doc-sheet msw-doc-content">{{ original.description|render_rich_doc }}</div>
+                {% if original.attachment %}
+                    <div style="margin-top: 10px;">
+                        <a href="{{ original.attachment.url }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #185abd; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600;">
+                            <i class="fa-solid fa-paperclip"></i> View Attachment
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Replies -->
+        {% for reply in original.replies.all|dictsort:"created_at" %}
+            <div class="msw-doc-card {% if reply.user.is_superuser %}is-support{% endif %}" style="margin-bottom: 16px;">
+                <div class="msw-doc-card-bar">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="msw-w-badge" style="background: {% if reply.user.is_superuser %}#059669{% else %}#185abd{% endif %}; color: #fff; width: 22px; height: 22px; font-size: 11px;">
+                            {% if reply.user.is_superuser %}<i class="fa-solid fa-headset" style="font-size: 10px;"></i>{% else %}W{% endif %}
+                        </span>
+                        <strong style="color: #0f172a;">
+                            {% if reply.user.is_superuser %}Admin Support{% else %}{{ reply.user.username }}{% endif %}
+                        </strong>
+                        <span style="color: #64748b;">• Reply Document</span>
+                    </div>
+                    <span style="color: #64748b; font-size: 12px;">{{ reply.created_at|date:"M d, Y h:i A" }}</span>
+                </div>
+                <div class="msw-doc-sheet-wrap">
+                    <div class="msw-doc-sheet msw-doc-content">{{ reply.message|render_rich_doc }}</div>
+                    {% if reply.attachment %}
+                        <div style="margin-top: 10px;">
+                            <a href="{{ reply.attachment.url }}" target="_blank" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #185abd; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600;">
+                                <i class="fa-solid fa-paperclip"></i> View Attachment
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div style="padding: 12px 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; margin-bottom: 18px; color: #1e40af; font-size: 13px;">
+        <strong><i class="fa-solid fa-file-word"></i> Admin Word Reply:</strong> Use the MS Word editor in the <strong>Description</strong> field above or scroll to <strong>Ticket replies</strong> below to write a formatted response.
+    </div>
+    {% endif %}
+{% endblock %}

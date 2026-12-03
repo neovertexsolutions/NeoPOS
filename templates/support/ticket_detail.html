@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static support_tags %}
+
+{% block title %}Ticket {{ ticket.ticket_number }}{% endblock %}
+{% block header_title %}Ticket {{ ticket.ticket_number }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/msword-editor.css' %}?v=20261130-1">
+<style>
+  .ticket-layout {
+    display: flex;
+    gap: 24px;
+    max-width: 1220px;
+    margin: 0 auto;
+    align-items: flex-start;
+  }
+  .ticket-main {
+    flex: 1;
+    min-width: 0;
+  }
+  .ticket-sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 84px;
+  }
+  .ticket-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .ticket-reply-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 991px) {
+    .ticket-layout {
+      flex-direction: column-reverse;
+    }
+    .ticket-sidebar {
+      width: 100%;
+      position: static;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ticket-layout">
+
+  <!-- Left Side: MS Word Document Thread -->
+  <div class="ticket-main">
+
+    <!-- Ticket Header + Original Document -->
+    <div class="card" style="padding: 22px; margin-bottom: 20px;">
+      <div class="ticket-head-row">
+        <div>
+          <h2 style="font-size: 1.45rem; font-weight: 700; color: var(--text-main); margin: 0 0 8px 0;">{{ ticket.subject }}</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 0.85rem; color: var(--text-muted);">
+            <span style="background: var(--bg-body); padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-color);">
+              <i class="fa-solid fa-tag" style="margin-right: 4px;"></i> {{ ticket.category }}
+            </span>
+            <span><i class="fa-solid fa-clock" style="margin-right: 4px;"></i> {{ ticket.created_at|date:"F d, Y, h:i A" }}</span>
+          </div>
+        </div>
+        <span class="badge badge-{% if ticket.status == 'Open' %}primary{% elif ticket.status == 'Pending' %}warning{% elif ticket.status == 'Resolved' %}success{% else %}secondary{% endif %}" style="font-size: 0.88rem; padding: 7px 14px;">
+          {{ ticket.status }}
+        </span>
+      </div>
+
+      <!-- Original Ticket Document Sheet -->
+      <div class="msw-doc-card">
+        <div class="msw-doc-card-bar">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="msw-w-badge" style="background: #185abd; color: #fff; width: 22px; height: 22px; font-size: 0.75rem;">W</span>
+            <strong style="color: #0f172a;">{{ ticket.user.username }}</strong>
+            <span style="color: #64748b;">• Original Ticket Document</span>
+          </div>
+          <span style="color: #64748b; font-size: 0.78rem;">{{ ticket.created_at|date:"M d, Y h:i A" }}</span>
+        </div>
+        <div class="msw-doc-sheet-wrap">
+          <div class="msw-doc-sheet msw-doc-content">{{ ticket.description|render_rich_doc }}</div>
+          {% if ticket.attachment %}
+          <div style="margin-top: 12px;">
+            <a href="{{ ticket.attachment.url }}" target="_blank" class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-paperclip"></i> View Attachment
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Replies Thread -->
+    {% for reply in replies %}
+    <div style="margin-bottom: 18px;">
+      <div class="msw-doc-card {% if reply.user.is_superuser %}is-support{% endif %}">
+        <div class="msw-doc-card-bar">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="msw-w-badge" style="background: {% if reply.user.is_superuser %}#059669{% else %}#185abd{% endif %}; color: #fff; width: 22px; height: 22px; font-size: 0.75rem;">
+              {% if reply.user.is_superuser %}<i class="fa-solid fa-headset" style="font-size: 0.7rem;"></i>{% else %}W{% endif %}
+            </span>
+            <strong style="color: #0f172a;">
+              {% if reply.user.is_superuser %}Kelra Support Team{% else %}{{ reply.user.username }}{% endif %}
+            </strong>
+            <span style="color: #64748b;">• Reply Document</span>
+          </div>
+          <span style="color: #64748b; font-size: 0.78rem;">{{ reply.created_at|date:"M d, Y h:i A" }}</span>
+        </div>
+        <div class="msw-doc-sheet-wrap">
+          <div class="msw-doc-sheet msw-doc-content">{{ reply.message|render_rich_doc }}</div>
+          {% if reply.attachment %}
+          <div style="margin-top: 12px;">
+            <a href="{{ reply.attachment.url }}" target="_blank" class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-paperclip"></i> View Attachment
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="card" style="padding: 28px; text-align: center; color: var(--text-muted); margin-bottom: 20px;">
+      <i class="fa-regular fa-comments" style="font-size: 2rem; margin-bottom: 10px; opacity: 0.5; display: block;"></i>
+      <p style="margin: 0;">No replies yet. Our support team will get back to you shortly.</p>
+    </div>
+    {% endfor %}
+
+    <!-- MS Word Reply Composer -->
+    {% if ticket.status != 'Closed' %}
+    <div class="card" style="padding: 22px;">
+      <h4 style="margin: 0 0 14px 0; font-size: 1.05rem; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-file-word" style="color: #185abd;"></i>
+        <span>Compose Reply Document</span>
+      </h4>
+      <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div style="margin-bottom: 14px;">
+          {{ form.message }}
+        </div>
+        <div class="ticket-reply-footer">
+          <div>
+            <label for="id_attachment" id="attachmentLabel" style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.9rem; padding: 7px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-body);">
+              <i class="fa-solid fa-paperclip"></i> Attach File
+            </label>
+            <input type="file" name="attachment" id="id_attachment" style="display: none;">
+          </div>
+          <button type="submit" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-paper-plane"></i> Send Reply
+          </button>
+        </div>
+      </form>
+    </div>
+    {% else %}
+    <div class="card" style="padding: 24px; text-align: center; color: var(--text-muted);">
+      <i class="fa-solid fa-lock" style="font-size: 1.5rem; margin-bottom: 10px; opacity: 0.6; display: block;"></i>
+      <p style="margin: 0;">This ticket has been closed. You can no longer reply to this conversation.</p>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Right Side: Details Pane -->
+  <div class="ticket-sidebar">
+    <div class="card" style="padding: 22px;">
+      <h3 style="font-size: 1.08rem; font-weight: 700; margin: 0 0 18px 0; color: var(--text-main); border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">Ticket Details</h3>
+
+      <div style="margin-bottom: 16px;">
+        <span style="display: block; font-size: 0.78rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Ticket Number</span>
+        <strong style="color: var(--primary);">{{ ticket.ticket_number }}</strong>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <span style="display: block; font-size: 0.78rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Priority</span>
+        <span class="badge badge-{% if ticket.priority == 'High' %}danger{% elif ticket.priority == 'Medium' %}warning{% else %}info{% endif %}">{{ ticket.priority }}</span>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <span style="display: block; font-size: 0.78rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Department</span>
+        <span style="color: var(--text-main);">{{ ticket.category }}</span>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <span style="display: block; font-size: 0.78rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Opened On</span>
+        <span style="color: var(--text-main); font-size: 0.9rem;">{{ ticket.created_at|date:"M d, Y" }}</span>
+      </div>
+
+      <div>
+        <a href="{% url 'support_ticket_list' %}" class="btn btn-secondary" style="width: 100%; justify-content: center; margin-top: 10px;">
+          <i class="fa-solid fa-arrow-left"></i> Back to Tickets
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/msword-editor.js' %}?v=20261130-1"></script>
+<script>
+  const attachInput = document.getElementById('id_attachment');
+  const attachLabel = document.getElementById('attachmentLabel');
+  if (attachInput && attachLabel) {
+    attachInput.addEventListener('change', function (e) {
+      if (e.target.files.length > 0) {
+        attachLabel.innerHTML = '<i class="fa-solid fa-check" style="color: var(--success);"></i> ' + e.target.files[0].name;
+        attachLabel.style.color = 'var(--text-main)';
+      }
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% load static %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/public-navbar.css' %}?v=20261128-1">
+{% with current_url=request.resolver_match.url_name %}
+<header class="kelra-navbar">
+  <div class="kelra-navbar-inner">
+    <a href="{% url 'home' %}" class="kelra-brand" aria-label="Kelra home">
+      <span class="kelra-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 180 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kelra symbol">
+          <defs>
+            <linearGradient id="publicNavKelraGradient" x1="0%" x2="100%" y1="0%" y2="100%">
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#6d28d9"/>
+            </linearGradient>
+          </defs>
+          <path d="M18 16 L80 16 L108 50 L120 16 L165 16 L119 77 L165 134 L120 134 L106 102 L77 134 L18 134 L62 79 L18 16 Z" fill="url(#publicNavKelraGradient)"/>
+          <path d="M70 26 L128 26 L95 73 L74 56 Z" fill="rgba(255,255,255,0.18)"/>
+        </svg>
+      </span>
+      <span class="kelra-brand-word">kelra</span>
+    </a>
+
+    <nav class="kelra-nav-links" aria-label="Main navigation">
+      <a href="{% url 'home' %}" class="kelra-nav-link{% if current_url == 'home' %} is-active{% endif %}"{% if current_url == 'home' %} aria-current="page"{% endif %}>Home</a>
+      <a href="{% url 'features_page' %}" class="kelra-nav-link{% if current_url == 'features_page' %} is-active{% endif %}"{% if current_url == 'features_page' %} aria-current="page"{% endif %}>Features</a>
+      <a href="{% url 'pos_showcase_page' %}" class="kelra-nav-link{% if current_url == 'pos_showcase_page' %} is-active{% endif %}"{% if current_url == 'pos_showcase_page' %} aria-current="page"{% endif %}>POS Showcase</a>
+      <a href="{% url 'pricing_page' %}" class="kelra-nav-link{% if current_url == 'pricing_page' %} is-active{% endif %}"{% if current_url == 'pricing_page' %} aria-current="page"{% endif %}>Pricing</a>
+      <a href="{% url 'about_page' %}" class="kelra-nav-link{% if current_url == 'about_page' %} is-active{% endif %}"{% if current_url == 'about_page' %} aria-current="page"{% endif %}>About</a>
+      <a href="{% url 'contact_page' %}" class="kelra-nav-link{% if current_url == 'contact_page' %} is-active{% endif %}"{% if current_url == 'contact_page' %} aria-current="page"{% endif %}>Contact</a>
+    </nav>
+
+    <div class="kelra-nav-right">
+      <div class="kelra-nav-actions">
+        <a href="{% url 'login' %}" class="kelra-btn-signin desktop-only">Sign In</a>
+        <a href="{% url 'register' %}" class="kelra-btn-trial">Free Trial</a>
+      </div>
+      <button type="button" class="kelra-menu-toggle" id="kelraNavToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="kelraMobileNav">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="kelra-mobile-nav" id="kelraMobileNav">
+    <nav class="kelra-mobile-links" aria-label="Mobile navigation">
+      <a href="{% url 'home' %}" class="{% if current_url == 'home' %}is-active{% endif %}">Home</a>
+      <a href="{% url 'features_page' %}" class="{% if current_url == 'features_page' %}is-active{% endif %}">Features</a>
+      <a href="{% url 'pos_showcase_page' %}" class="{% if current_url == 'pos_showcase_page' %}is-active{% endif %}">POS Showcase</a>
+      <a href="{% url 'pricing_page' %}" class="{% if current_url == 'pricing_page' %}is-active{% endif %}">Pricing</a>
+      <a href="{% url 'about_page' %}" class="{% if current_url == 'about_page' %}is-active{% endif %}">About</a>
+      <a href="{% url 'contact_page' %}" class="{% if current_url == 'contact_page' %}is-active{% endif %}">Contact</a>
+    </nav>
+    <div class="kelra-mobile-actions">
+      <a href="{% url 'login' %}" class="kelra-btn-signin">Sign In</a>
+      <a href="{% url 'register' %}" class="kelra-btn-trial">Free Trial</a>
+    </div>
+  </div>
+</header>
+{% endwith %}
+<script>
+  (function () {
+    var toggle = document.getElementById('kelraNavToggle');
+    var drawer = document.getElementById('kelraMobileNav');
+    if (!toggle || !drawer) return;
+    function setOpen(open) {
+      drawer.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var icon = toggle.querySelector('i');
+      if (icon) icon.className = open ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+    }
+    toggle.addEventListener('click', function () {
+      setOpen(!drawer.classList.contains('open'));
+    });
+    drawer.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () { setOpen(false); });
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 960 && drawer.classList.contains('open')) setOpen(false);
+    });
+  })();
+</script>

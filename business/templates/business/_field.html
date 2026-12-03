@@ -1,0 +1,13 @@
+{% comment %}
+Usage: {% include "business/_field.html" with field=form.city req=1 wide=1 %}
+{% endcomment %}
+<div class="bs-field{% if wide %} bs-wide{% endif %}{% if field.errors %} has-error{% endif %}">
+  {% if field.field.widget.input_type == 'checkbox' %}
+    <label class="bs-checkrow" for="{{ field.id_for_label }}">{{ field }}<span>{{ field.label }}</span></label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if req %}<span class="bs-req" aria-hidden="true"> *</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<p class="bs-help">{{ field.help_text }}</p>{% endif %}
+  {% for e in field.errors %}<p class="bs-error" role="alert">{{ e }}</p>{% endfor %}
+</div>

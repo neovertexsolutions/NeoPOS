@@ -1,0 +1,424 @@
+{% if hero_popup_ad and hero_popup_ad.image %}
+<style>
+  .kelra-ad-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .kelra-ad-overlay.is-open {
+    display: flex;
+    animation: kelraAdFadeIn 0.22s ease;
+  }
+
+  @keyframes kelraAdFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .kelra-ad-modal {
+    position: relative;
+    width: 100%;
+    max-width: 860px;
+    max-height: 92dvh;
+    background: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 32px 80px -14px rgba(15, 23, 42, 0.42);
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    animation: kelraAdPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .kelra-ad-modal * {
+    box-sizing: border-box;
+  }
+
+  @keyframes kelraAdPopIn {
+    from { opacity: 0; transform: translateY(14px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .kelra-ad-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 15;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(15, 23, 42, 0.8);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+
+  .kelra-ad-close:hover {
+    background: #dc2626;
+    transform: scale(1.06);
+  }
+
+  /* Left Content Column */
+  .kelra-ad-left {
+    padding: 36px 34px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+  }
+
+  .kelra-ad-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    padding: 5px 13px;
+    border-radius: 9999px;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    color: #4f46e5;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .kelra-ad-heading {
+    margin: 0 0 10px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: #0f172a;
+  }
+
+  .kelra-ad-heading span {
+    color: #2563eb;
+    background: linear-gradient(135deg, #2563eb, #6d28d9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .kelra-ad-desc {
+    margin: 0 0 18px;
+    color: #475569;
+    font-size: 0.93rem;
+    line-height: 1.6;
+  }
+
+  .kelra-ad-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .kelra-ad-stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 11px 14px;
+  }
+
+  .kelra-ad-stat-card strong {
+    display: block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .kelra-ad-stat-card span {
+    display: block;
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .kelra-ad-features-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 8px;
+  }
+
+  .kelra-ad-features {
+    list-style: none;
+    margin: 0 0 22px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 14px;
+    font-size: 0.84rem;
+    color: #334155;
+    font-weight: 500;
+  }
+
+  .kelra-ad-features li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .kelra-ad-features i {
+    color: #2563eb;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+
+  .kelra-ad-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .kelra-ad-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .kelra-ad-cta-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.4);
+  }
+
+  .kelra-ad-cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1e293b;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .kelra-ad-cta-secondary:hover {
+    border-color: #4f46e5;
+    color: #4f46e5;
+    background: #f8fafc;
+  }
+
+  /* Right Curved Image Column */
+  .kelra-ad-right {
+    position: relative;
+    background: linear-gradient(155deg, #2563eb 0%, #4f46e5 55%, #1d4ed8 100%);
+    clip-path: ellipse(112% 95% at 96% 48%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    min-height: 360px;
+  }
+
+  .kelra-ad-right img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 780px) {
+    .kelra-ad-overlay {
+      padding: 12px;
+    }
+
+    .kelra-ad-modal {
+      grid-template-columns: 1fr;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 20px;
+    }
+
+    .kelra-ad-right {
+      order: -1;
+      clip-path: none;
+      min-height: 210px;
+      max-height: 240px;
+    }
+
+    .kelra-ad-left {
+      padding: 22px 20px 24px;
+    }
+
+    .kelra-ad-heading {
+      font-size: 1.55rem;
+    }
+
+    .kelra-ad-stats,
+    .kelra-ad-features {
+      grid-template-columns: 1fr;
+    }
+
+    .kelra-ad-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .kelra-ad-cta-primary,
+    .kelra-ad-cta-secondary {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="kelra-ad-overlay" id="heroPopupAdModal" role="dialog" aria-modal="true" aria-label="{{ hero_popup_ad.title }}" aria-hidden="true"
+     data-ad-key="kelra_popup_seen_{{ hero_popup_ad.id }}_{{ hero_popup_ad.updated_at|date:'U' }}"
+     data-once-per-session="{% if hero_popup_ad.show_once_per_session %}1{% else %}0{% endif %}"
+     data-delay-ms="{{ hero_popup_ad.delay_ms|default_if_none:400 }}">
+  <div class="kelra-ad-modal">
+    <button type="button" class="kelra-ad-close" id="closeHeroPopupAd" aria-label="Close advertisement">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+
+    <div class="kelra-ad-left">
+      {% if hero_popup_ad.badge_text %}
+      <span class="kelra-ad-badge">
+        <i class="fa-solid fa-globe"></i> {{ hero_popup_ad.badge_text }}
+      </span>
+      {% endif %}
+
+      <h2 class="kelra-ad-heading">
+        {{ hero_popup_ad.title }}{% if hero_popup_ad.highlight_text %} <span>{{ hero_popup_ad.highlight_text }}</span>{% endif %}
+      </h2>
+
+      {% if hero_popup_ad.description %}
+      <p class="kelra-ad-desc">{{ hero_popup_ad.description }}</p>
+      {% endif %}
+
+      {% if hero_popup_ad.stat_1_title or hero_popup_ad.stat_2_title %}
+      <div class="kelra-ad-stats">
+        {% if hero_popup_ad.stat_1_title %}
+        <div class="kelra-ad-stat-card">
+          <strong>{{ hero_popup_ad.stat_1_title }}</strong>
+          {% if hero_popup_ad.stat_1_subtitle %}<span>{{ hero_popup_ad.stat_1_subtitle }}</span>{% endif %}
+        </div>
+        {% endif %}
+        {% if hero_popup_ad.stat_2_title %}
+        <div class="kelra-ad-stat-card">
+          <strong>{{ hero_popup_ad.stat_2_title }}</strong>
+          {% if hero_popup_ad.stat_2_subtitle %}<span>{{ hero_popup_ad.stat_2_subtitle }}</span>{% endif %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      {% if hero_popup_ad.features_list %}
+      <div class="kelra-ad-features-title">What's Included</div>
+      <ul class="kelra-ad-features">
+        {% for feat in hero_popup_ad.features_list %}
+        <li><i class="fa-solid fa-circle-check"></i><span>{{ feat }}</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if hero_popup_ad.safe_link_url or hero_popup_ad.safe_secondary_url %}
+      <div class="kelra-ad-actions">
+        {% if hero_popup_ad.safe_link_url %}
+        <a href="{{ hero_popup_ad.safe_link_url }}" class="kelra-ad-cta-primary">
+          <span>{{ hero_popup_ad.button_text|default:"Get Started" }}</span>
+        </a>
+        {% endif %}
+        {% if hero_popup_ad.safe_secondary_url %}
+        <a href="{{ hero_popup_ad.safe_secondary_url }}" class="kelra-ad-cta-secondary">
+          <span>{{ hero_popup_ad.secondary_button_text|default:"More Details" }}</span>
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="kelra-ad-right">
+      {% if hero_popup_ad.safe_link_url %}
+      <a href="{{ hero_popup_ad.safe_link_url }}" style="display: block; width: 100%; height: 100%;">
+        <img src="{{ hero_popup_ad.image.url }}" alt="{{ hero_popup_ad.title }}">
+      </a>
+      {% else %}
+      <img src="{{ hero_popup_ad.image.url }}" alt="{{ hero_popup_ad.title }}">
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const adModal = document.getElementById('heroPopupAdModal');
+    const closeAdBtn = document.getElementById('closeHeroPopupAd');
+    if (!adModal) return;
+
+    const oncePerSession = adModal.dataset.oncePerSession === '1';
+    const storageKey = adModal.dataset.adKey || 'kelra_popup_seen';
+    const parsedDelay = parseInt(adModal.dataset.delayMs || '400', 10);
+    const delayMs = isNaN(parsedDelay) ? 400 : Math.max(0, parsedDelay);
+
+    try {
+      if (oncePerSession && window.sessionStorage && sessionStorage.getItem(storageKey) === '1') {
+        return;
+      }
+    } catch (_) {}
+
+    function openAdModal() {
+      adModal.classList.add('is-open');
+      adModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAdModal() {
+      adModal.classList.remove('is-open');
+      adModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (oncePerSession) {
+        try {
+          if (window.sessionStorage) sessionStorage.setItem(storageKey, '1');
+        } catch (_) {}
+      }
+    }
+
+    setTimeout(openAdModal, delayMs);
+
+    if (closeAdBtn) closeAdBtn.addEventListener('click', closeAdModal);
+    adModal.addEventListener('click', (e) => {
+      if (e.target === adModal) closeAdModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && adModal.classList.contains('is-open')) {
+        closeAdModal();
+      }
+    });
+  })();
+</script>
+{% endif %}

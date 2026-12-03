@@ -1,0 +1,249 @@
+{% if not partners_section or partners_section.is_active %}
+<style>
+  .kelra-partners-section {
+    max-width: 1280px;
+    margin: 0 auto 76px;
+    padding: 0 24px;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .kelra-partners-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .kelra-partners-eyebrow {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #2563eb;
+    margin-bottom: 6px;
+  }
+
+  .kelra-partners-title {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .kelra-partners-title span {
+    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .kelra-partners-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .kelra-partner-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 15px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    font-size: 0.84rem;
+    color: #475569;
+    font-weight: 500;
+  }
+
+  .kelra-partner-pill strong {
+    color: #2563eb;
+    font-weight: 800;
+  }
+
+  .kelra-partners-viewport {
+    position: relative;
+    overflow: hidden;
+    padding: 8px 0 12px;
+    mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  }
+
+  .kelra-partners-track {
+    display: flex;
+    gap: 18px;
+    width: max-content;
+    animation: kelraPartnerScroll 30s linear infinite;
+  }
+
+  .kelra-partners-viewport:hover .kelra-partners-track {
+    animation-play-state: paused;
+  }
+
+  @keyframes kelraPartnerScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  .kelra-partner-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 265px;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .kelra-partner-card:hover {
+    transform: translateY(-2px);
+    border-color: #c7d2fe;
+    box-shadow: 0 10px 24px rgba(79, 70, 229, 0.1);
+  }
+
+  .kelra-partner-logo-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.15rem;
+  }
+
+  .kelra-partner-logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .kelra-partner-info {
+    min-width: 0;
+  }
+
+  .kelra-partner-info strong {
+    display: block;
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kelra-partner-info span {
+    display: block;
+    font-size: 0.78rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 768px) {
+    .kelra-partners-section {
+      padding: 0 16px;
+      margin-bottom: 54px;
+    }
+
+    .kelra-partners-title {
+      font-size: 1.55rem;
+    }
+
+    .kelra-partner-card {
+      min-width: 235px;
+      padding: 12px 14px;
+    }
+  }
+</style>
+
+<section class="kelra-partners-section" id="partners" aria-label="Trusted Work and Partners">
+  <div class="kelra-partners-head">
+    <div>
+      <span class="kelra-partners-eyebrow">{{ partners_section.eyebrow|default:"Trusted Work & Partners" }}</span>
+      <h2 class="kelra-partners-title">{{ partners_section.heading_prefix|default:"Brands & Stores Powered by" }} <span>{{ partners_section.heading_highlight|default:"Kelra" }}</span></h2>
+    </div>
+    <div class="kelra-partners-metrics">
+      {% if partners_section %}
+        {% if partners_section.stat_1_value or partners_section.stat_1_label %}
+        <span class="kelra-partner-pill"><strong>{{ partners_section.stat_1_value }}</strong> {{ partners_section.stat_1_label }}</span>
+        {% endif %}
+        {% if partners_section.stat_2_value or partners_section.stat_2_label %}
+        <span class="kelra-partner-pill"><strong>{{ partners_section.stat_2_value }}</strong> {{ partners_section.stat_2_label }}</span>
+        {% endif %}
+        {% if partners_section.stat_3_value or partners_section.stat_3_label %}
+        <span class="kelra-partner-pill"><strong>{{ partners_section.stat_3_value }}</strong> {{ partners_section.stat_3_label }}</span>
+        {% endif %}
+      {% else %}
+        <span class="kelra-partner-pill"><strong>200+</strong> Happy Stores</span>
+        <span class="kelra-partner-pill"><strong>99.9%</strong> Checkout Uptime</span>
+        <span class="kelra-partner-pill"><strong>12+</strong> Core Modules</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="kelra-partners-viewport">
+    <div class="kelra-partners-track">
+      {% if trusted_partners %}
+        {% for _ in "12" %}
+          {% for p in trusted_partners %}
+            {% if p.safe_website_url %}
+            <a href="{{ p.safe_website_url }}" target="_blank" rel="noopener noreferrer" class="kelra-partner-card">
+            {% else %}
+            <div class="kelra-partner-card">
+            {% endif %}
+              <div class="kelra-partner-logo-box">
+                {% if p.logo %}
+                <img src="{{ p.logo.url }}" alt="{{ p.name }}">
+                {% else %}
+                <span style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4f46e5,#6d28d9);font-weight:800;">{{ p.name|first|upper }}</span>
+                {% endif %}
+              </div>
+              <div class="kelra-partner-info">
+                <strong>{{ p.name }}</strong>
+                <span>{{ p.subtitle|default:"Powered by Kelra POS" }}</span>
+              </div>
+            {% if p.safe_website_url %}</a>{% else %}</div>{% endif %}
+          {% endfor %}
+        {% endfor %}
+      {% else %}
+        {% for _ in "12" %}
+          <div class="kelra-partner-card">
+            <div class="kelra-partner-logo-box" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border: 0;"><i class="fa-solid fa-basket-shopping"></i></div>
+            <div class="kelra-partner-info"><strong>Kathmandu Fresh Mart</strong><span>Supermarket &amp; Grocery</span></div>
+          </div>
+          <div class="kelra-partner-card">
+            <div class="kelra-partner-logo-box" style="background: linear-gradient(135deg, #f97316, #ea580c); border: 0;"><i class="fa-solid fa-mug-hot"></i></div>
+            <div class="kelra-partner-info"><strong>Himalayan Bakery Cafe</strong><span>Bakery &amp; Quick Service</span></div>
+          </div>
+          <div class="kelra-partner-card">
+            <div class="kelra-partner-logo-box" style="background: linear-gradient(135deg, #10b981, #059669); border: 0;"><i class="fa-solid fa-shirt"></i></div>
+            <div class="kelra-partner-info"><strong>Urban Hub Boutique</strong><span>Apparel &amp; Lifestyle</span></div>
+          </div>
+          <div class="kelra-partner-card">
+            <div class="kelra-partner-logo-box" style="background: linear-gradient(135deg, #6366f1, #4f46e5); border: 0;"><i class="fa-solid fa-microchip"></i></div>
+            <div class="kelra-partner-info"><strong>Everest Electronics</strong><span>Retail &amp; Accessories</span></div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}

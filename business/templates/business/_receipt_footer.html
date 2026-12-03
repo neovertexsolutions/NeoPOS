@@ -1,0 +1,5 @@
+{% comment %}Bill footer: {% include "business/_receipt_footer.html" with biz=invoice.business_snapshot %}{% endcomment %}
+<div class="rc-foot" style="text-align:center">
+  {% if biz.payment_qr_url %}<img class="rc-payqr" src="{{ biz.payment_qr_url }}" alt="Pay by QR" style="width:120px;height:120px">{% endif %}
+  {% if biz.footer_note %}<div class="rc-footnote">{{ biz.footer_note }}</div>{% endif %}
+</div>

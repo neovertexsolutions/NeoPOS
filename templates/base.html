@@ -1,0 +1,392 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} - Kelra</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Core CSS -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=20261128-1">
+
+  <!-- Profile menu (top-right corner) -->
+  <style>
+    .profile-menu {
+      position: relative;
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 9999px;
+      padding: 4px 12px 4px 4px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .profile-trigger:hover {
+      background: #f9fafb;
+    }
+
+    .profile-trigger:focus-visible {
+      outline: 2px solid #8b5cf6;
+      outline-offset: 2px;
+    }
+
+    .pm-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .pm-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pm-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #111827;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .profile-trigger .fa-chevron-down {
+      font-size: 0.7rem;
+      color: #6b7280;
+    }
+
+    .profile-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 240px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      padding: 6px;
+      z-index: 1000;
+    }
+
+    .profile-menu.open .profile-dropdown {
+      display: block;
+    }
+
+    .pm-head {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f3f4f6;
+      margin-bottom: 4px;
+    }
+
+    .pm-head strong {
+      display: block;
+      font-size: 0.9rem;
+      color: #111827;
+    }
+
+    .pm-head span {
+      display: block;
+      font-size: 0.78rem;
+      color: #6b7280;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-dropdown a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      color: #374151;
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+
+    .profile-dropdown a:hover {
+      background: #f5f3ff;
+      color: #6d28d9;
+    }
+
+    .profile-dropdown a.pm-logout:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    @media (max-width: 640px) {
+
+      .pm-name,
+      .profile-trigger .fa-chevron-down {
+        display: none;
+      }
+
+      .profile-trigger {
+        padding: 4px;
+      }
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  <div class="app-layout">
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">K</div>
+        <div class="brand-title">Kelra</div>
+        <button type="button" class="sidebar-close-btn" id="sidebarClose" aria-label="Close navigation menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="{% url 'dashboard' %}" data-exact class="nav-item">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="{% url 'business:setup' %}" class="nav-item {% if request.resolver_match.view_name == 'business:setup' %}active{% endif %}">
+          <i class="fa-solid fa-store"></i>
+          <span>Business setup</span>
+        </a>
+
+        <a href="{% url 'pos_terminal' %}" class="nav-item">
+          <i class="fa-solid fa-barcode"></i>
+          <span>POS Terminal</span>
+        </a>
+
+        <div class="nav-section-title">Catalog & Stock</div>
+
+        <a href="{% url 'product_list' %}" class="nav-item">
+          <i class="fa-solid fa-box-archive"></i>
+          <span>Products</span>
+        </a>
+
+        <a href="{% url 'category_list' %}" class="nav-item">
+          <i class="fa-solid fa-tags"></i>
+          <span>Categories</span>
+        </a>
+
+        <a href="{% url 'inventory_list' %}" class="nav-item">
+          <i class="fa-solid fa-warehouse"></i>
+          <span>Inventory</span>
+        </a>
+
+        <a href="{% url 'barcode_list' %}" class="nav-item">
+          <i class="fa-solid fa-barcode"></i>
+          <span>Barcodes & QR Codes</span>
+        </a>
+
+        <div class="nav-section-title">Transactions</div>
+
+        <a href="{% url 'sales_list' %}" class="nav-item">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Sales & Invoices</span>
+        </a>
+
+        <a href="{% url 'purchases_list' %}" class="nav-item">
+          <i class="fa-solid fa-truck-ramp-box"></i>
+          <span>Purchases</span>
+        </a>
+
+        <a href="{% url 'expenses_list' %}" class="nav-item">
+          <i class="fa-solid fa-wallet"></i>
+          <span>Expenses</span>
+        </a>
+
+        <div class="nav-section-title">People & Insights</div>
+
+        <a href="{% url 'customer_list' %}" class="nav-item">
+          <i class="fa-solid fa-users"></i>
+          <span>Customers</span>
+        </a>
+
+        <a href="{% url 'supplier_list' %}" class="nav-item">
+          <i class="fa-solid fa-handshake"></i>
+          <span>Suppliers</span>
+        </a>
+
+        <a href="{% url 'reports_dashboard' %}" class="nav-item">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Reports & Analytics</span>
+        </a>
+
+        <div class="nav-section-title">Help & Support</div>
+
+        <a href="{% url 'support_ticket_list' %}" class="nav-item">
+          <i class="fa-solid fa-life-ring"></i>
+          <span>Support Tickets</span>
+        </a>
+
+        {% if user.is_admin %}
+        <div class="nav-section-title">Administration</div>
+        <a href="{% url 'users_list' %}" class="nav-item">
+          <i class="fa-solid fa-user-shield"></i>
+          <span>Users & Staff</span>
+        </a>
+        {% endif %}
+      </nav>
+
+      <!-- Highlight only ONE sidebar item: the link with the longest URL that matches the current page -->
+      <script>
+        (function () {
+          var path = location.pathname.replace(/\/+$/, '') || '/';
+          var best = null, bestLen = -1;
+          document.querySelectorAll('.sidebar-nav .nav-item').forEach(function (a) {
+            a.classList.remove('active');
+            var href = (a.getAttribute('href') || '').split('?')[0].replace(/\/+$/, '') || '/';
+            var match = a.hasAttribute('data-exact')
+              ? path === href
+              : (path === href || path.indexOf(href + '/') === 0);
+            if (match && href.length > bestLen) { best = a; bestLen = href.length; }
+          });
+          if (best) best.classList.add('active');
+        })();
+      </script>
+
+      <div class="sidebar-footer">
+        <div class="user-badge">
+          <div class="user-avatar">
+            {{ user.username|first|upper }}
+          </div>
+          <div class="user-info">
+            <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
+            <span class="user-role">{{ user.get_role_display }}</span>
+            {% if user.trial_ends_at %}
+            <span style="font-size: 0.68rem; color: #10b981; font-weight: 700; display: block; margin-top: 2px;">
+              <i class="fa-solid fa-clock"></i> {{ user.days_left_trial }}d Free Trial
+            </span>
+            {% endif %}
+          </div>
+        </div>
+        <a href="{% url 'logout' %}" class="logout-btn" title="Logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Container -->
+    <div class="app-main">
+      <header class="app-navbar">
+        <div class="navbar-left">
+          <button type="button" class="mobile-menu-btn" id="sidebarToggle" aria-label="Open navigation menu"
+            aria-expanded="false" aria-controls="appSidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="navbar-page-title">
+            <h1>{% block header_title %}Kelra{% endblock %}</h1>
+          </div>
+        </div>
+        <div class="navbar-actions">
+          {% if user.trial_ends_at %}
+          <div class="trial-pill" title="14-Day Free Access • {{ user.days_left_trial }} Days Remaining">
+            <i class="fa-solid fa-gift"></i>
+            <span><span class="trial-pill-full">14-Day Free Access • </span><strong>{{ user.days_left_trial }}d</strong><span class="trial-pill-suffix"> Remaining</span></span>
+          </div>
+          {% endif %}
+          {% block header_actions %}
+          <a href="{% url 'pos_terminal' %}" class="btn-pos-quick" title="Open POS Terminal" aria-label="Open POS Terminal">
+            <i class="fa-solid fa-cash-register"></i>
+            <span class="pos-btn-label">Open POS Terminal</span>
+          </a>
+          {% endblock %}
+
+          <!-- Profile menu -->
+          <div class="profile-menu" id="profileMenu">
+            <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true"
+              aria-expanded="false">
+              <span class="pm-avatar">
+                {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">{% else %}{{ user.username|first|upper }}{% endif %}
+              </span>
+              <span class="pm-name">{{ user.get_full_name|default:user.username }}</span>
+              <i class="fa-solid fa-chevron-down"></i>
+            </button>
+            <div class="profile-dropdown">
+              <div class="pm-head">
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                <span>{{ user.get_role_display }}{% if user.email %} • {{ user.email }}{% endif %}</span>
+              </div>
+              <a href="{% url 'profile' %}"><i class="fa-regular fa-user"></i> View Profile</a>
+              <a href="{% url 'logout' %}" class="pm-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i>
+                Logout</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- Notification messages -->
+        {% if messages %}
+        <div class="messages-container">
+          {% for message in messages %}
+          <div
+            class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+            <i
+              class="fa-solid {% if message.tags == 'error' %}fa-triangle-exclamation{% elif message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+            <span>{{ message }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Global Modals Container -->
+  {% block modals %}{% endblock %}
+
+  <!-- Core Scripts -->
+  <script src="{% static 'js/app.js' %}?v=20261128-1"></script>
+  <script>
+    (function () {
+      var menu = document.getElementById('profileMenu');
+      var btn = document.getElementById('profileTrigger');
+      function close() { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        btn.setAttribute('aria-expanded', menu.classList.toggle('open'));
+      });
+      document.addEventListener('click', function (e) { if (!menu.contains(e.target)) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+
+</html>

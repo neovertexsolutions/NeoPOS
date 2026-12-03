@@ -1,0 +1,225 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/demo-modal.css' %}?v=20261129-1">
+
+<div class="kelra-demo-modal-overlay" id="demoBookingModal" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle" aria-hidden="true">
+  <div class="kelra-demo-modal">
+    <div class="kelra-demo-header">
+      <div>
+        <span class="kelra-demo-badge"><i class="fa-solid fa-calendar-check"></i> Live Demo</span>
+        <h2 id="demoModalTitle">Schedule Your Kelra POS Demo</h2>
+        <p>Pick a date and time that suits you — takes under 30 seconds.</p>
+      </div>
+      <button type="button" class="kelra-demo-close" id="closeDemoModal" aria-label="Close modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="kelra-demo-body">
+      <div class="kelra-demo-error" id="demoFormError" role="alert"></div>
+
+      <form id="demoBookingForm" action="{% url 'book_demo' %}" method="POST">
+        {% csrf_token %}
+        <div class="kelra-demo-grid">
+          <div class="kelra-demo-field">
+            <label class="kelra-demo-label" for="demoFullName">Full Name <span>*</span></label>
+            <input type="text" id="demoFullName" name="full_name" class="kelra-demo-input" required placeholder="e.g. Aarav Shrestha">
+          </div>
+
+          <div class="kelra-demo-field">
+            <label class="kelra-demo-label" for="demoBusinessName">Store / Business Name <span>*</span></label>
+            <input type="text" id="demoBusinessName" name="business_name" class="kelra-demo-input" required placeholder="e.g. Kathmandu Fresh Mart">
+          </div>
+
+          <div class="kelra-demo-field">
+            <label class="kelra-demo-label" for="demoPhone">Mobile / WhatsApp <span>*</span></label>
+            <input type="tel" id="demoPhone" name="phone" class="kelra-demo-input" required placeholder="+977 98XXXXXXXX">
+          </div>
+
+          <div class="kelra-demo-field">
+            <label class="kelra-demo-label" for="demoEmail">Email Address</label>
+            <input type="email" id="demoEmail" name="email" class="kelra-demo-input" placeholder="owner@store.com (optional)">
+          </div>
+
+          <div class="kelra-demo-field">
+            <label class="kelra-demo-label" for="demoBusinessType">Business Type <span>*</span></label>
+            <select id="demoBusinessType" name="business_type" class="kelra-demo-input" required>
+              {% for value, label in demo_business_types %}
+              <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="kelra-demo-field">
+            <label class="kelra-demo-label" for="demoPreferredDate">Preferred Date <span>*</span></label>
+            <input type="date" id="demoPreferredDate" name="preferred_date" class="kelra-demo-input" required min="{{ demo_min_date }}" value="{{ demo_min_date }}">
+          </div>
+
+          <div class="kelra-demo-field is-full">
+            <span class="kelra-demo-label">Choose Time Slot <span>*</span></span>
+            <div class="kelra-slot-grid">
+              {% for value, label in demo_time_slots %}
+              <label class="kelra-slot-option">
+                <input type="radio" name="preferred_time_slot" value="{{ value }}" {% if forloop.first %}checked{% endif %}>
+                <span class="kelra-slot-pill"><i class="fa-regular fa-clock"></i> {{ label }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="kelra-demo-field is-full">
+            <span class="kelra-demo-label">Demo Format <span>*</span></span>
+            <div class="kelra-mode-grid">
+              {% for value, label in demo_modes %}
+              <label class="kelra-slot-option">
+                <input type="radio" name="demo_mode" value="{{ value }}" {% if forloop.first %}checked{% endif %}>
+                <span class="kelra-slot-pill">{{ label }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="kelra-demo-field is-full">
+            <label class="kelra-demo-label" for="demoMessage">Notes / Questions</label>
+            <textarea id="demoMessage" name="message" class="kelra-demo-input" rows="2" placeholder="Tell us about your counters, barcode printer, or inventory needs..."></textarea>
+          </div>
+        </div>
+
+        <div class="kelra-demo-footer">
+          <button type="submit" class="kelra-demo-submit" id="demoSubmitBtn">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Confirm Demo Booking</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="kelra-demo-success" id="demoSuccessPanel">
+        <div class="kelra-demo-success-icon">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h3>Demo Request Confirmed!</h3>
+        <p id="demoSuccessMsg">Your demo has been scheduled. Our team will contact you shortly.</p>
+        <div class="kelra-demo-summary" id="demoSuccessSummary"></div>
+        <button type="button" class="kelra-demo-submit" id="doneDemoModal">
+          <span>Done</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const modal = document.getElementById('demoBookingModal');
+    const form = document.getElementById('demoBookingForm');
+    const errorBox = document.getElementById('demoFormError');
+    const submitBtn = document.getElementById('demoSubmitBtn');
+    const successPanel = document.getElementById('demoSuccessPanel');
+    const successMsg = document.getElementById('demoSuccessMsg');
+    const successSummary = document.getElementById('demoSuccessSummary');
+    const closeBtn = document.getElementById('closeDemoModal');
+    const doneBtn = document.getElementById('doneDemoModal');
+
+    if (!modal || !form) return;
+
+    function openDemoModal() {
+      errorBox.classList.remove('is-visible');
+      errorBox.textContent = '';
+      form.style.display = '';
+      successPanel.classList.remove('is-visible');
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      const firstInput = document.getElementById('demoFullName');
+      if (firstInput) setTimeout(() => firstInput.focus(), 60);
+    }
+
+    function closeDemoModal() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('[data-open-demo-modal]').forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        openDemoModal();
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeDemoModal);
+    if (doneBtn) doneBtn.addEventListener('click', () => {
+      form.reset();
+      closeDemoModal();
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeDemoModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+        closeDemoModal();
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove('is-visible');
+      errorBox.textContent = '';
+      submitBtn.disabled = true;
+      const originalHtml = submitBtn.innerHTML;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Booking Demo...</span>';
+
+      try {
+        const formData = new FormData(form);
+        const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': csrfInput ? csrfInput.value : '',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: formData,
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          const errs = data.errors || {};
+          const msgs = Object.values(errs).flat();
+          errorBox.textContent = msgs.length ? msgs[0] : 'Please check the highlighted fields and try again.';
+          errorBox.classList.add('is-visible');
+          return;
+        }
+
+        const d = data.data || {};
+        successMsg.textContent = data.message || 'Your demo has been scheduled.';
+        successSummary.innerHTML = '';
+        [
+          ['Name', d.full_name],
+          ['Store', d.business_name],
+          ['Date', d.preferred_date],
+          ['Time Slot', d.preferred_time_slot],
+          ['Format', d.demo_mode],
+        ].forEach(([k, v]) => {
+          const row = document.createElement('div');
+          row.className = 'kelra-demo-summary-row';
+          const labelEl = document.createElement('span');
+          labelEl.textContent = k;
+          const valEl = document.createElement('strong');
+          valEl.textContent = v || '';
+          row.append(labelEl, valEl);
+          successSummary.appendChild(row);
+        });
+
+        form.style.display = 'none';
+        successPanel.classList.add('is-visible');
+      } catch (err) {
+        errorBox.textContent = 'Network error while submitting. Please try again.';
+        errorBox.classList.add('is-visible');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalHtml;
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,93 @@
+{% load static %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="{% static 'css/public-pricing.css' %}?v=20261128-1">
+
+<section class="kelra-pricing-section" id="{{ section_id|default:'pricing' }}">
+  <div class="kelra-pricing-container">
+    <div class="kelra-pricing-header">
+      <span class="kelra-pricing-pill">Transparent Investment</span>
+      <h2 class="kelra-pricing-heading">Simple, Transparent Pricing</h2>
+      <p class="kelra-pricing-subtext">No hidden fees, no per-transaction cuts, and no mandatory hardware lock-in.</p>
+    </div>
+
+    <div class="kelra-pricing-grid">
+      <!-- 1. Starter -->
+      <article class="kelra-pricing-card">
+        <h3 class="kelra-plan-title">Starter</h3>
+        <p class="kelra-plan-desc">For small counters, kiosks, and single-register shops.</p>
+
+        <div class="kelra-plan-price">
+          Rs. 999 <span>/month</span>
+        </div>
+
+        <ul class="kelra-plan-checklist">
+          <li><i class="fa-solid fa-check"></i><span>1 Cashier Terminal</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Up to 500 Products</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Barcode Scanning &amp; Thermal Print</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Basic Stock &amp; Sales Tracking</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Standard Email Support</span></li>
+        </ul>
+
+        <a href="{% url 'register' %}?plan=starter" class="kelra-plan-btn kelra-plan-btn-outline">
+          <i class="fa-solid fa-gift"></i>
+          <span>Start 14-Day Free Access</span>
+        </a>
+      </article>
+
+      <!-- 2. Business (Featured) -->
+      <article class="kelra-pricing-card is-popular">
+        <div class="kelra-popular-pill">Most Popular</div>
+        <h3 class="kelra-plan-title">Business</h3>
+        <p class="kelra-plan-desc">For busy retail stores, mini-marts, and supermarkets.</p>
+
+        <div class="kelra-plan-price">
+          Rs. 2,499 <span>/month</span>
+        </div>
+
+        <ul class="kelra-plan-checklist">
+          <li><i class="fa-solid fa-check"></i><span><strong>Unlimited</strong> Products &amp; Orders</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Multi-Role Staff (Admin, Manager, Cashier)</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Purchase Orders &amp; Auto Stock-In</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Expense Ledger &amp; Profit Reports</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Customer Directory &amp; History</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Priority 24/7 Phone &amp; WhatsApp Support</span></li>
+        </ul>
+
+        <a href="{% url 'register' %}?plan=business" class="kelra-plan-btn kelra-plan-btn-primary">
+          <i class="fa-solid fa-rocket"></i>
+          <span>Start 14-Day Free Access</span>
+        </a>
+      </article>
+
+      <!-- 3. Enterprise -->
+      <article class="kelra-pricing-card">
+        <h3 class="kelra-plan-title">Enterprise</h3>
+        <p class="kelra-plan-desc">For multi-counter chains and custom setups.</p>
+
+        <div class="kelra-plan-price">
+          Rs. 5,999 <span>/month</span>
+        </div>
+
+        <ul class="kelra-plan-checklist">
+          <li><i class="fa-solid fa-check"></i><span>Everything in Business</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Custom Hardware Driver Setup</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Dedicated Account Specialist</span></li>
+          <li><i class="fa-solid fa-check"></i><span>In-Store Onsite Staff Training</span></li>
+          <li><i class="fa-solid fa-check"></i><span>Custom Database Backup Automation</span></li>
+        </ul>
+
+        <a href="{% url 'register' %}?plan=enterprise" class="kelra-plan-btn kelra-plan-btn-outline">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Start 14-Day Free Access</span>
+        </a>
+      </article>
+    </div>
+
+    {% if show_help_note %}
+    <div class="kelra-pricing-help">
+      <i class="fa-regular fa-circle-question" aria-hidden="true"></i>
+      <span>Need help choosing? <a href="{% url 'contact_page' %}">Talk with the Kelra team</a>.</span>
+    </div>
+    {% endif %}
+  </div>
+</section>
